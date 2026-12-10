@@ -34,14 +34,14 @@ canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);dis
   <p class="sub">अपना नाम और विधानसभा भरें, शपथ लें और अपना प्रमाण पत्र डाउनलोड करें</p>
   <div class="card">
     <label for="name">आपका नाम</label>
-    <input id="name" type="text" placeholder="जैसे: रमेश कुमार" autocomplete="name">
+    <input id="name" type="text" placeholder="eg. Ramesh Singh" autocomplete="name">
     <label for="vs">विधानसभा का नाम</label>
     <select id="vs"><option value="">— विधानसभा चुनें —</option><option value="धारचूला">42 - धारचूला</option><option value="दीदीहाट">43 - दीदीहाट</option><option value="पिथौरागढ़">44 - पिथौरागढ़</option><option value="गंगोलीहाट">45 - गंगोलीहाट</option></select>
     <div class="err" id="err"></div>
     <button id="go">प्रमाण पत्र बनाएँ</button>
   </div>
   <div id="out">
-    <canvas id="cv" width="1600" height="1131"></canvas>
+    <canvas id="cv" width="1600" height="1330"></canvas>
     <button id="dl">प्रमाण पत्र डाउनलोड करें</button>
     <button class="alt" id="again">नया प्रमाण पत्र बनाएँ</button>
   </div>
@@ -50,7 +50,7 @@ canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);dis
 (function(){
 var SER="'Noto Serif Devanagari', serif", SANS="'Noto Sans Devanagari', sans-serif";
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-var W=1600,H=1131,MAROON='#7b1e2b',GOLD='#c9a227',INK='#3a1018';
+var W=1600,H=1330,MAROON='#7b1e2b',GOLD='#c9a227',INK='#3a1018';
 
 function wrap(t,max){var w=t.split(' '),l='',o=[];w.forEach(function(x){var s=l?l+' '+x:x;if(ctx.measureText(s).width>max&&l){o.push(l);l=x}else l=s});if(l)o.push(l);return o}
 function center(t,y,font,color,maxW){ctx.font=font;ctx.fillStyle=color;ctx.textAlign='center';
@@ -96,9 +96,13 @@ function draw(name,vs){
   lines('“हम, भारत के नागरिक, लोकतंत्र में अपनी पूर्ण आस्था रखते हुए यह शपथ लेते हैं कि हम अपने देश की लोकतांत्रिक परम्पराओं की मर्यादा को बनाए रखेंगे तथा स्वतंत्र, निष्पक्ष एवं शांतिपूर्ण निर्वाचन की गरिमा को अक्षुण्ण रखते हुए, निर्भीक होकर, धर्म, वर्ग, जाति, समुदाय, भाषा अथवा अन्य किसी भी प्रलोभन से प्रभावित हुए बिना सभी निर्वाचनों में अपने मताधिकार का प्रयोग करेंगे।”',by+60,'600 28px '+SANS,INK,1280,38);
   // footer
   var d=new Date();var ds=toHi(d.getDate())+'/'+toHi(d.getMonth()+1)+'/'+toHi(d.getFullYear());
-  center('“मेरा वोट, मेरा अधिकार — एक भी मतदाता न छूटे!”',by+bh+50,'800 34px '+SER,MAROON,1200);
-  ctx.textAlign='left';ctx.font='600 24px '+SANS;ctx.fillStyle=INK;ctx.fillText('दिनांक: '+ds,110,H-82);
-  ctx.textAlign='right';ctx.fillText('जय हिन्द',W-110,H-82);
+  center('“पिथौरागढ़ का संकल्प - शत-प्रतिशत मतदान” | “एक भी मतदाता न छूटे!”',by+bh+50,'800 34px '+SER,MAROON,1200);
+  function sign(x,a){ctx.textAlign='center';ctx.fillText('हस्ताक्षर',x,H-170);a.forEach(function(s,i){ctx.fillText(s,x,H-133+i*37)})}
+  ctx.fillStyle=INK;ctx.font='600 27px '+SANS;ctx.textAlign='left';
+  ctx.fillText('दिनांक: '+ds,110,H-133);ctx.fillText('स्थान: पिथौरागढ़ (उत्तराखंड)',110,H-96);
+  sign(900,['नोडल अधिकारी, स्वीप /','मुख्य विकास अधिकारी, पिथौरागढ़']);
+  sign(1340,['जिला निर्वाचन अधिकारी,','पिथौरागढ़']);
+  
 }
 
 var nameEl=document.getElementById('name'),vsEl=document.getElementById('vs'),err=document.getElementById('err');

@@ -97,11 +97,11 @@ function draw(name,vs){
   // footer
   var d=new Date();var ds=toHi(d.getDate())+'/'+toHi(d.getMonth()+1)+'/'+toHi(d.getFullYear());
   center('“पिथौरागढ़ का संकल्प - शत-प्रतिशत मतदान” | “एक भी मतदाता न छूटे!”',by+bh+50,'800 34px '+SER,MAROON,1200);
-  function sign(x,a){ctx.textAlign='center';ctx.fillText('हस्ताक्षर',x,H-170);a.forEach(function(s,i){ctx.fillText(s,x,H-133+i*37)})}
+  function sign(x,al,a){ctx.textAlign=al;a.forEach(function(s,i){ctx.fillText(s,x,H-133+i*37)})}
   ctx.fillStyle=INK;ctx.font='600 27px '+SANS;ctx.textAlign='left';
-  ctx.fillText('दिनांक: '+ds,110,H-133);ctx.fillText('स्थान: पिथौरागढ़ (उत्तराखंड)',110,H-96);
-  sign(900,['नोडल अधिकारी, स्वीप /','मुख्य विकास अधिकारी, पिथौरागढ़']);
-  sign(1340,['जिला निर्वाचन अधिकारी,','पिथौरागढ़']);
+  
+  sign(110,'left',['नोडल अधिकारी, स्वीप /','मुख्य विकास अधिकारी, पिथौरागढ़']);
+  sign(W-110,'right',['जिला निर्वाचन अधिकारी,','पिथौरागढ़']);
   
 }
 

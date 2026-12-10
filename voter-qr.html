@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>मतदाता शपथ प्रमाण पत्र</title>
+<meta name="claude:search" content="Hindi voter pledge certificate generator. A voter enters their name and assembly constituency (vidhansabha) and gets a printable certificate image to download. Designed in saffron, white and green with a maroon border, like an election commission SVEEP certificate.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap">
+<style>
+:root{--bg:#fdf6e3;--card:#fff;--ink:#3a1018;--muted:#6b5a5e;--maroon:#7b1e2b;--gold:#c9a227;--line:#e5d9c0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1214;--card:#2a1a1d;--ink:#f6e9e0;--muted:#c4aeb0;--line:#4a3438;--maroon:#e08a97}}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Sans Devanagari',system-ui,sans-serif}
+.bar{height:8px;background:linear-gradient(90deg,#FF9933 33%,#fff 33% 66%,#138808 66%)}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-family:'Noto Serif Devanagari',serif;color:var(--maroon);text-align:center;font-size:clamp(26px,6vw,38px);margin:16px 0 4px}
+.sub{text-align:center;color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;box-sizing:border-box;padding:13px 14px;font-size:18px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+button{margin-top:20px;width:100%;padding:14px;font-size:19px;font-weight:600;border:0;border-radius:10px;background:var(--maroon);color:#fff;cursor:pointer;font-family:inherit}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button{color:#1d1214}}
+button.alt{background:transparent;color:var(--maroon);border:1.5px solid var(--maroon);margin-top:10px}
+#out{display:none;margin-top:20px}
+canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.err{color:#c0392b;font-size:15px;margin-top:8px;min-height:1em}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<div class="wrap">
+  <h1>मतदाता शपथ प्रमाण पत्र</h1>
+  <p class="sub">अपना नाम और विधानसभा भरें, शपथ लें और अपना प्रमाण पत्र डाउनलोड करें</p>
+  <div class="card">
+    <label for="name">आपका नाम</label>
+    <input id="name" type="text" placeholder="जैसे: रमेश कुमार" autocomplete="name">
+    <label for="vs">विधानसभा का नाम</label>
+    <select id="vs"><option value="">— विधानसभा चुनें —</option><option value="धारचूला">42 - धारचूला</option><option value="दीदीहाट">43 - दीदीहाट</option><option value="पिथौरागढ़">44 - पिथौरागढ़</option><option value="गंगोलीहाट">45 - गंगोलीहाट</option></select>
+    <div class="err" id="err"></div>
+    <button id="go">प्रमाण पत्र बनाएँ</button>
+  </div>
+  <div id="out">
+    <canvas id="cv" width="1600" height="1131"></canvas>
+    <button id="dl">प्रमाण पत्र डाउनलोड करें</button>
+    <button class="alt" id="again">नया प्रमाण पत्र बनाएँ</button>
+  </div>
+</div>
+<script>
+(function(){
+var SER="'Noto Serif Devanagari', serif", SANS="'Noto Sans Devanagari', sans-serif";
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=1600,H=1131,MAROON='#7b1e2b',GOLD='#c9a227',INK='#3a1018';
+
+function wrap(t,max){var w=t.split(' '),l='',o=[];w.forEach(function(x){var s=l?l+' '+x:x;if(ctx.measureText(s).width>max&&l){o.push(l);l=x}else l=s});if(l)o.push(l);return o}
+function center(t,y,font,color,maxW){ctx.font=font;ctx.fillStyle=color;ctx.textAlign='center';
+  if(maxW){var sz=parseInt(font.match(/(\d+)px/)[1]);while(ctx.measureText(t).width>maxW&&sz>18){sz-=2;ctx.font=font.replace(/\d+px/,sz+'px')}}
+  ctx.fillText(t,W/2,y)}
+function lines(t,y,font,color,max,lh){ctx.font=font;ctx.fillStyle=color;ctx.textAlign='center';var a=wrap(t,max);a.forEach(function(s,i){ctx.fillText(s,W/2,y+i*lh)});return y+a.length*lh}
+function tri(x,y,w,h){var c=['#FF9933','#ffffff','#138808'];for(var i=0;i<3;i++){ctx.fillStyle=c[i];ctx.fillRect(x+i*w/3,y,w/3,h)}ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h)}
+function toHi(n){return String(n).replace(/\d/g,function(d){return '०१२३४५६७८९'[d]})}
+
+function draw(name,vs){
+  var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fffaf0');g.addColorStop(1,'#f8ecd0');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // borders
+  ctx.fillStyle=MAROON;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=g;ctx.fillRect(34,34,W-68,H-68);
+  ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.strokeRect(46,46,W-92,H-92);
+  ctx.lineWidth=1.5;ctx.strokeRect(58,58,W-116,H-116);
+  [[70,70],[W-70,70],[70,H-70],[W-70,H-70]].forEach(function(p){ctx.fillStyle=GOLD;ctx.beginPath();ctx.arc(p[0],p[1],11,0,7);ctx.fill();ctx.fillStyle=MAROON;ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fill()});
+  // tricolor top
+  tri(W/2-120,80,240,14);
+  center('भारत निर्वाचन आयोग',150,'800 62px '+SER,MAROON);
+  center('सुव्यवस्थित मतदाता शिक्षा एवं निर्वाचक सहभागिता (SVEEP)',198,'600 30px '+SANS,INK);
+  // ribbon
+  var t=vs+' विधानसभा चुनाव';
+  ctx.font='700 32px '+SER;var rw=Math.min(ctx.measureText(t).width+120,1000);
+  ctx.fillStyle='#f3dfa2';ctx.strokeStyle=GOLD;ctx.lineWidth=3;
+  ctx.beginPath();ctx.rect(W/2-rw/2,226,rw,52);ctx.fill();ctx.stroke();
+  center(t,262,'700 32px '+SER,MAROON,rw-60);
+  center('मतदाता शपथ प्रमाण पत्र',382,'800 96px '+SER,MAROON,1200);
+  center('(VOTER PLEDGE CERTIFICATE)',428,'700 30px Georgia, serif',INK);
+  // divider
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(300,450);ctx.lineTo(W-300,450);ctx.stroke();
+  center('प्रमाणित किया जाता है कि श्री / श्रीमती / सुश्री',497,'600 32px '+SANS,INK);
+  center(name,562,'800 58px '+SER,'#1a237e',1100);
+  ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(300,580);ctx.lineTo(W-300,580);ctx.stroke();
+  var y=lines('ने '+vs+' विधानसभा चुनाव के अवसर पर देश की लोकतांत्रिक व्यवस्था में अपनी पूर्ण निष्ठा व्यक्त करते हुए निम्नलिखित मतदाता शपथ ग्रहण की:',630,'600 30px '+SANS,INK,1360,42);
+  // pledge box
+  var by=y+22,bh=215;
+  ctx.fillStyle='rgba(201,162,39,.10)';ctx.fillRect(130,by,W-260,bh);
+  ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(130,by,W-260,bh);
+  ctx.fillStyle='#f3dfa2';ctx.fillRect(W/2-150,by-22,300,44);ctx.strokeRect(W/2-150,by-22,300,44);
+  center('« मतदाता शपथ »',by+9,'700 28px '+SER,MAROON);
+  lines('“हम, भारत के नागरिक, लोकतंत्र में अपनी पूर्ण आस्था रखते हुए यह शपथ लेते हैं कि हम अपने देश की लोकतांत्रिक परम्पराओं की मर्यादा को बनाए रखेंगे तथा स्वतंत्र, निष्पक्ष एवं शांतिपूर्ण निर्वाचन की गरिमा को अक्षुण्ण रखते हुए, निर्भीक होकर, धर्म, वर्ग, जाति, समुदाय, भाषा अथवा अन्य किसी भी प्रलोभन से प्रभावित हुए बिना सभी निर्वाचनों में अपने मताधिकार का प्रयोग करेंगे।”',by+60,'600 28px '+SANS,INK,1280,38);
+  // footer
+  var d=new Date();var ds=toHi(d.getDate())+'/'+toHi(d.getMonth()+1)+'/'+toHi(d.getFullYear());
+  center('“मेरा वोट, मेरा अधिकार — एक भी मतदाता न छूटे!”',by+bh+50,'800 34px '+SER,MAROON,1200);
+  ctx.textAlign='left';ctx.font='600 24px '+SANS;ctx.fillStyle=INK;ctx.fillText('दिनांक: '+ds,110,H-82);
+  ctx.textAlign='right';ctx.fillText('जय हिन्द',W-110,H-82);
+}
+
+var nameEl=document.getElementById('name'),vsEl=document.getElementById('vs'),err=document.getElementById('err');
+document.getElementById('go').onclick=function(){
+  var n=nameEl.value.trim(),v=vsEl.value.trim();
+  if(!n||!v){err.textContent='कृपया नाम और विधानसभा दोनों भरें।';return}
+  err.textContent='';
+  var loads=['800 40px "Noto Serif Devanagari"','700 40px "Noto Serif Devanagari"','600 30px "Noto Sans Devanagari"'].map(function(f){return document.fonts.load(f,'अ')});
+  Promise.all(loads).catch(function(){}).then(function(){
+    draw(n,v);
+    var o=document.getElementById('out');o.style.display='block';
+    o.scrollIntoView({behavior:'smooth'});
+  });
+};
+document.getElementById('dl').onclick=function(){
+  var a=document.createElement('a');
+  a.href=cv.toDataURL('image/png');
+  a.download='matdata-shapath-pramaan-patra.png';
+  document.body.appendChild(a);a.click();a.remove();
+};
+document.getElementById('again').onclick=function(){
+  document.getElementById('out').style.display='none';
+  nameEl.value='';vsEl.value='';nameEl.focus();window.scrollTo({top:0,behavior:'smooth'});
+};
+})();
+</script>
+</body>
+</html>
